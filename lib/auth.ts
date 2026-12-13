@@ -6,13 +6,13 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7日
 
 export function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error("JWT_SECRET が設定されていません (.env.local を確認してください)");
+  if (!secret || secret.length < 32) {
+    throw new Error("JWT_SECRET は32文字以上のランダムな値を設定してください");
   }
   return secret;
 }
 
-/** セッション Cookie の共通オプション (login / register / logout で共用) */
+/** セッション Cookie の共通オプション */
 export function sessionCookieOptions(maxAge: number = SESSION_MAX_AGE) {
   return {
     httpOnly: true,
@@ -23,49 +23,67 @@ export function sessionCookieOptions(maxAge: number = SESSION_MAX_AGE) {
   };
 }
 
-export function signSession(userId: string): string {
-  return jwt.sign({ userId }, getJwtSecret(), { expiresIn: "7d" });
+export function signSession(userId: string, tokenVersion = 0): string {
+  return jwt.sign({ userId, tokenVersion }, getJwtSecret(), {
+    expiresIn: SESSION_MAX_AGE,
+    issuer: "contact-notebook",
+    audience: "contact-notebook-web",
+  });
 }
 
-/**
- * Cookie の session トークンを検証して userId を返す (DB アクセスなし)。
- * 未ログイン・トークン不正の場合は null。
- */
-export function getSessionUserId(): string | null {
+function getSessionClaims(): { userId: string; tokenVersion: number } | null {
   const token = cookies().get("session")?.value;
   if (!token) return null;
 
   try {
-    const payload = jwt.verify(token, getJwtSecret());
-    if (typeof payload === "string" || typeof payload.userId !== "string") {
+    const payload = jwt.verify(token, getJwtSecret(), {
+      issuer: "contact-notebook",
+      audience: "contact-notebook-web",
+      algorithms: ["HS256"],
+    });
+    if (
+      typeof payload === "string" ||
+      typeof payload.userId !== "string" ||
+      !Number.isInteger(payload.tokenVersion) ||
+      (payload.tokenVersion as number) < 0
+    ) {
       return null;
     }
-    return payload.userId;
+    return { userId: payload.userId, tokenVersion: payload.tokenVersion as number };
   } catch {
     return null;
   }
 }
 
+/** 署名・有効期限を検証して userId を返す。DB による失効確認は getCurrentUser で行う。 */
+export function getSessionUserId(): string | null {
+  return getSessionClaims()?.userId ?? null;
+}
+
 /**
- * Cookie の session トークンを検証して、ログイン中のユーザーを返す。
- * 未ログイン・トークン不正・ユーザー不在の場合は null。
- * passwordHash は含めない。
+ * トークンの tokenVersion と DB の値を照合する。
+ * ログアウト・パスワード変更で tokenVersion を増やすと既存 JWT はすべて無効になる。
  */
 export async function getCurrentUser() {
-  const userId = getSessionUserId();
-  if (!userId) return null;
+  const claims = getSessionClaims();
+  if (!claims) return null;
 
   try {
-    return await prisma.user.findUnique({
-      where: { id: userId },
+    const user = await prisma.user.findUnique({
+      where: { id: claims.userId },
       select: {
         id: true,
         email: true,
         displayName: true,
         iconUrl: true,
         coupleId: true,
+        tokenVersion: true,
       },
     });
+    if (!user || user.tokenVersion !== claims.tokenVersion) return null;
+
+    const { tokenVersion: _tokenVersion, ...safeUser } = user;
+    return safeUser;
   } catch {
     return null;
   }
