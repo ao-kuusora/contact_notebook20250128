@@ -94,7 +94,7 @@ export default function DashboardPage() {
           {todayEvents.length ? todayEvents.map((event) => (
             <p className={styles.cardText} key={event.id}>
               <span className={event.isShared ? styles.sharedEvent : event.isMine ? styles.mineEvent : styles.partnerEvent} />
-              {new Date(event.startAt).toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" }) === "00:00"
+              {!event.hasTime
                 ? "時間指定なし" : new Date(event.startAt).toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" })}
               {"　"}{event.title}
             </p>
