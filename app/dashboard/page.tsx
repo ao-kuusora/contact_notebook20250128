@@ -113,13 +113,17 @@ export default function DashboardPage() {
           </h2>
           {urgentErrand ? (
             <div>
-              <p className={styles.cardText}>期限が近い: {urgentErrand.content}</p>
-              <p className={styles.cardAlert}>
-                期限: {new Date(urgentErrand.dueDate).toLocaleDateString()}
-              </p>
+              <p className={styles.cardText}>{urgentErrand.dueDate ? "期限が近い: " : "期限なし・新着: "}{urgentErrand.content}</p>
+              {urgentErrand.dueDate ? (
+                <p className={styles.cardAlert}>
+                  期限: {new Date(urgentErrand.dueDate).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "long", day: "numeric" })}
+                </p>
+              ) : (
+                <p className={styles.cardEmpty}>期限は設定されていません</p>
+              )}
             </div>
           ) : (
-            <p className={styles.cardEmpty}>期限が近いメモはありません</p>
+            <p className={styles.cardEmpty}>未完了のおつかいメモはありません</p>
           )}
         </Link>
 

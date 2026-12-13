@@ -86,14 +86,19 @@ export async function GET() {
       isMine: entry.userId === user.id,
     }));
 
-    const [unread, latestChore, urgentErrand, todayWorkload, latestDiary, latestTask, latestHealth] =
+    const [unread, latestChore, nearestDueErrand, latestUndatedErrand, todayWorkload, latestDiary, latestTask, latestHealth] =
       await Promise.all([
         readRepo.unreadByType(user.id, coupleId),
         latestOf("CHORE", { createdAt: { gte: jstMidnight } }),
         prisma.entry.findFirst({
           where: { coupleId, type: "ERRAND", done: false, dueDate: { not: null } },
-          orderBy: { dueDate: "asc" },
+          orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
           // shape() で使う入力者情報は、すべての取得クエリで同じフィールドを選択する。
+          include: { user: { select: { displayName: true, iconUrl: true } } },
+        }),
+        prisma.entry.findFirst({
+          where: { coupleId, type: "ERRAND", done: false, dueDate: null },
+          orderBy: { createdAt: "desc" },
           include: { user: { select: { displayName: true, iconUrl: true } } },
         }),
         latestOf("WORKLOAD", { createdAt: { gte: jstMidnight } }),
@@ -122,7 +127,8 @@ export async function GET() {
         diary: !!unread.DIARY,
       },
       latestChore: shape(latestChore),
-      urgentErrand: shape(urgentErrand),
+      // 期限ありを最優先。期限ありがなければ期限なしの最新投稿を表示する。
+      urgentErrand: shape(nearestDueErrand ?? latestUndatedErrand),
       todayWorkload: shape(todayWorkload),
       latestDiary: shape(latestDiary),
       latestTask: shape(latestTask),

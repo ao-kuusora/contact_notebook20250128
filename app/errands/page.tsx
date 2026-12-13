@@ -160,7 +160,13 @@ export default function ErrandsPage() {
                   </Link>
                 </div>
 
-                <p className={styles.due}><UserAvatar name={e.authorName} iconUrl={e.authorIconUrl} href={`/profile/${e.userId}`} /> {e.authorName} さんが入力 · {new Date(e.createdAt).toLocaleString("ja-JP")}</p>
+                <p className={styles.metaLine}>
+                  <UserAvatar name={e.authorName} iconUrl={e.authorIconUrl} href={`/profile/${e.userId}`} />
+                  <span>{e.authorName} さんが入力</span>
+                  <time className={styles.metaDate} dateTime={e.createdAt}>
+                    {new Date(e.createdAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}
+                  </time>
+                </p>
 
                 {due && (
                   <p
@@ -172,7 +178,7 @@ export default function ErrandsPage() {
                         : styles.normal
                     }`}
                   >
-                    期限: {due.toLocaleDateString()}
+                    期限: {due.toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" })}
                     {isExpired && !isToday && "（期限切れ）"}
                     {isToday && "（今日中）"}
                   </p>
