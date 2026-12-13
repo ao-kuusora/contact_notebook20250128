@@ -21,6 +21,7 @@ model User {
   entries          Entry[]
   readStatus       ReadStatus[]
   pushSubscriptions PushSubscription[]
+  calendarEvents    CalendarEvent[]
 }
 
 model Couple {
@@ -30,6 +31,25 @@ model Couple {
   createdAt  DateTime @default(now())
 
   entries Entry[]
+  calendarEvents CalendarEvent[]
+}
+
+model CalendarEvent {
+  id        String   @id @default(cuid())
+  title     String
+  startAt   DateTime
+  endAt     DateTime?
+  memo      String?
+  isShared  Boolean  @default(false)
+  userId    String
+  coupleId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id])
+  couple Couple @relation(fields: [coupleId], references: [id])
+
+  @@index([coupleId, startAt])
 }
 
 model Entry {
