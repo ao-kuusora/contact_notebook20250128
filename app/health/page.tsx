@@ -26,6 +26,11 @@ export default function HealthPage() {
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editCondition, setEditCondition] = useState("");
+  const [editMood, setEditMood] = useState("");
+  const [editNote, setEditNote] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
 
   const conditionScore: Record<string, number> = { "しんどい": 1, "少し不調": 2, "まあまあ": 3, "元気": 4 };
   // 同じ日付の2人分の記録を分けて保持する
@@ -71,6 +76,43 @@ export default function HealthPage() {
   }, []);
 
   useEffect(() => { void fetchReports(); }, [fetchReports]);
+
+  function startEdit(entry: EntryDTO) {
+    const report = parseReport(entry.content);
+    setEditingId(entry.id);
+    setEditCondition(CONDITION_LEVELS.includes(report.condition as typeof CONDITION_LEVELS[number]) ? report.condition : "");
+    setEditMood(report.mood);
+    setEditNote(report.note.replace(/^メモ：/, ""));
+    setError("");
+  }
+
+  async function saveEdit(entry: EntryDTO) {
+    if (editSaving) return;
+    if (!editCondition || !editMood.trim()) {
+      setError("体調と気分を入力してください");
+      return;
+    }
+    setEditSaving(true);
+    setError("");
+    try {
+      const parts = [`体調：${editCondition}｜気分：${editMood.trim()}`];
+      if (editNote.trim()) parts.push(`メモ：${editNote.trim()}`);
+      const result = await sendJson(`/api/entries/${entry.id}`, {
+        content: parts.join("｜"),
+      }, "PATCH");
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setEditingId(null);
+      setNotice("体調報告を更新しました");
+      await fetchReports();
+    } catch {
+      setError("編集内容を保存できませんでした。通信状態を確認してください。");
+    } finally {
+      setEditSaving(false);
+    }
+  }
 
   async function submit() {
     if (posting) return;
@@ -200,10 +242,45 @@ export default function HealthPage() {
                   <UserAvatar name={entry.authorName} iconUrl={entry.authorIconUrl} href={`/profile/${entry.userId}`} /> <strong>{entry.isMine ? "あなた" : entry.authorName}</strong>
                   <time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString("ja-JP")}</time>
                 </div>
-                <p className={styles.reportLine}>体調：{report.condition}</p>
-                {report.mood && <p className={styles.reportLine}>気分：{report.mood}</p>}
-                {report.note && <p className={styles.reportNote}>{report.note.replace(/^メモ：/, "")}</p>}
-                <EntryActions entry={entry} onChanged={() => void fetchReports()} onDeleted={() => void fetchReports()} />
+                {editingId === entry.id ? (
+                  <div className={styles.editForm}>
+                    <fieldset className={styles.fieldset}>
+                      <legend className={styles.label}>体調</legend>
+                      <div className={styles.options}>
+                        {CONDITION_LEVELS.map((value) => (
+                          <button key={value} type="button" aria-pressed={editCondition === value}
+                            className={editCondition === value ? styles.optionActive : styles.option}
+                            onClick={() => setEditCondition(value)}>{value}</button>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <label className={styles.label} htmlFor={`edit-health-mood-${entry.id}`}>気分を顔文字で教えて</label>
+                    <input id={`edit-health-mood-${entry.id}`} className={styles.moodInput}
+                      value={editMood} onChange={(event) => setEditMood(event.target.value)}
+                      maxLength={40} placeholder="今の気分や顔文字" />
+                    <label className={styles.label} htmlFor={`edit-health-note-${entry.id}`}>ひとこと（任意）</label>
+                    <textarea id={`edit-health-note-${entry.id}`} className={styles.textarea}
+                      value={editNote} onChange={(event) => setEditNote(event.target.value)}
+                      maxLength={500} rows={3} placeholder="ひとことメモ" />
+                    {error && <p className={styles.error} role="alert">{error}</p>}
+                    <div className={styles.editButtons}>
+                      <button className={styles.submit} disabled={editSaving} onClick={() => void saveEdit(entry)}>
+                        {editSaving ? "保存中…" : "上書き保存"}
+                      </button>
+                      <button type="button" className={styles.cancelEdit} disabled={editSaving}
+                        onClick={() => { setEditingId(null); setError(""); }}>キャンセル</button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className={styles.reportLine}>体調：{report.condition}</p>
+                    {report.mood && <p className={styles.reportLine}>気分：{report.mood}</p>}
+                    {report.note && <p className={styles.reportNote}>{report.note.replace(/^メモ：/, "")}</p>}
+                    {entry.isMine && <button type="button" className={styles.editButton}
+                      onClick={() => startEdit(entry)}>入力フォームで編集</button>}
+                  </>
+                )}
+                <EntryActions entry={entry} hideEdit onChanged={() => void fetchReports()} onDeleted={() => void fetchReports()} />
               </article>
             );
           })}
