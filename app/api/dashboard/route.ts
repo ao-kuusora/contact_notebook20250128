@@ -46,6 +46,7 @@ export async function GET() {
         latestTask: null,
         latestHealth: null,
         latestByPerson: [],
+        todayEvents: [],
       });
     }
 
@@ -99,7 +100,12 @@ export async function GET() {
       isMine: entry.userId === user.id,
     }));
 
-    const [unread, latestChore, nearestDueErrand, latestUndatedErrand, todayWorkload, latestDiary, latestTask, latestHealth] =
+    const todayEventsPromise = prisma.calendarEvent.findMany({
+      where: { coupleId, startAt: { gte: jstMidnight, lt: new Date(jstMidnight.getTime() + 24 * 60 * 60 * 1000) } },
+      orderBy: { startAt: "asc" }, include: { user: { select: { displayName: true } } },
+    });
+
+    const [unread, latestChore, nearestDueErrand, latestUndatedErrand, todayWorkload, latestDiary, latestTask, latestHealth, todayEvents] =
       await Promise.all([
         readRepo.unreadByType(user.id, coupleId),
         latestOf("CHORE", { createdAt: { gte: jstMidnight } }),
@@ -117,6 +123,7 @@ export async function GET() {
         latestOf("DIARY"),
         latestOf("TASK", { done: false }),
         latestOf("HEALTH", { createdAt: { gte: healthSince } }),
+        todayEventsPromise,
       ]);
 
     // 明示的な戻り値型を付け、各クエリの Prisma 推論型の差でビルドが止まらないようにする。
