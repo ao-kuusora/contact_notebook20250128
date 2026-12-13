@@ -8,9 +8,9 @@ type View = "day" | "week" | "month";
 const jstDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 const dateFromKey = (key: string) => new Date(`${key}T00:00:00+09:00`);
 const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 86400000);
-const startOfWeek = (date: Date) => { const d = dateFromKey(jstDate(date)); return addDays(d, -((d.getUTCDay() + 6) % 7)); };
+const startOfWeek = (date: Date) => { const key = jstDate(date); const weekday = new Date(`${key}T00:00:00Z`).getUTCDay(); return addDays(dateFromKey(key), -((weekday + 6) % 7)); };
 const monthStart = (date: Date) => dateFromKey(jstDate(date).slice(0, 7) + "-01");
-const shiftMonth = (date: Date, amount: number) => { const d = new Date(date); d.setUTCMonth(d.getUTCMonth() + amount); return d; };
+const shiftMonth = (date: Date, amount: number) => { const [year, month] = jstDate(date).slice(0, 7).split("-").map(Number); const next = new Date(Date.UTC(year, month - 1 + amount, 1)); return dateFromKey(next.toISOString().slice(0, 10)); };
 const dateLabel = (key: string) => new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "long", day: "numeric", weekday: "short" }).format(dateFromKey(key));
 const timeLabel = (value: string) => new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 function eventColor(event: Event) { return event.isShared ? styles.shared : event.isMine ? styles.mine : styles.partner; }
@@ -55,7 +55,7 @@ export default function CalendarPage() {
   };
   const remove = async () => { if (!selected || !window.confirm("この予定を削除しますか？")) return; setBusy(true); const result = await fetch(`/api/calendar/${selected.id}`, { method: "DELETE" }); setBusy(false); if (!result.ok) { setError("予定を削除できませんでした"); return; } setEditing(false); setSelected(null); await load(); };
   const move = (amount: number) => setCursor(current => view === "day" ? addDays(current, amount) : view === "week" ? addDays(current, amount * 7) : shiftMonth(current, amount));
-  const heading = view === "day" ? dateLabel(jstDate(cursor)) : view === "week" ? `${dateLabel(jstDate(range.start))}〜${dateLabel(jstDate(addDays(range.end, -1)))}` : `${cursor.getFullYear()}年${cursor.getMonth() + 1}月`;
+  const heading = view === "day" ? dateLabel(jstDate(cursor)) : view === "week" ? `${dateLabel(jstDate(range.start))}〜${dateLabel(jstDate(addDays(range.end, -1)))}` : `${Number(jstDate(cursor).slice(0, 4))}年${Number(jstDate(cursor).slice(5, 7))}月`;
   const dayEvents = (key: string) => events.filter(e => jstDate(new Date(e.startAt)) === key);
   const showDetails = (event: Event) => { setSelected(event); setEditing(false); };
 
