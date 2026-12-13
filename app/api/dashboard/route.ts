@@ -53,6 +53,19 @@ export async function GET() {
     // 日付が変わった後、表示前に期限切れの記録をDBから整理する。
     const { midnight: jstMidnight, healthSince } = await cleanupDailyEntries(coupleId);
 
+    // 完了済みタスクはダッシュボード表示前にもDBから整理する。
+    const completedTasks = await prisma.entry.findMany({
+      where: { coupleId, type: "TASK", done: true },
+      select: { id: true },
+    });
+    if (completedTasks.length > 0) {
+      const ids = completedTasks.map((entry) => entry.id);
+      await prisma.$transaction([
+        prisma.readStatus.deleteMany({ where: { entryId: { in: ids } } }),
+        prisma.entry.deleteMany({ where: { id: { in: ids }, coupleId, type: "TASK", done: true } }),
+      ]);
+    }
+
     const latestOf = (type: string, extraWhere: Record<string, unknown> = {}) =>
       prisma.entry.findFirst({
         where: { coupleId, type, ...extraWhere },
@@ -102,7 +115,7 @@ export async function GET() {
         }),
         latestOf("WORKLOAD", { createdAt: { gte: jstMidnight } }),
         latestOf("DIARY"),
-        latestOf("TASK"),
+        latestOf("TASK", { done: false }),
         latestOf("HEALTH", { createdAt: { gte: healthSince } }),
       ]);
 
