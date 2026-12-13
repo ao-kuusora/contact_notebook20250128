@@ -152,6 +152,7 @@ export async function GET() {
       latestTask: shape(latestTask),
       latestHealth: shape(latestHealth),
       latestByPerson,
+      todayEvents: todayEvents.map((event) => ({ id: event.id, title: event.title, startAt: event.startAt, hasTime: event.hasTime, isShared: event.isShared, isMine: event.userId === user.id })),
     });
   } catch (e) {
     console.error("dashboard error:", e);
