@@ -23,7 +23,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     const startAt = parseDateTime(body.date, body.startTime);
     const endAt = body.endTime ? parseDateTime(body.date, body.endTime) : null;
     if (!startAt || (body.endTime && !endAt) || (endAt && endAt <= startAt)) return NextResponse.json({ error: "日時を正しく入力してください" }, { status: 400 });
-    const event = await prisma.calendarEvent.update({ where: { id: existing.id }, data: { title: body.title.trim(), startAt, endAt, memo: typeof body.memo === "string" ? body.memo.trim().slice(0, 2000) : null, isShared: body.isShared === true } });
+    const event = await prisma.calendarEvent.update({ where: { id: existing.id }, data: { title: body.title.trim(), startAt, endAt, memo: typeof body.memo === "string" ? body.memo.trim().slice(0, 2000) : null, isShared: body.isShared === true, hasTime: typeof body.startTime === "string" && body.startTime.length > 0 } });
     return NextResponse.json({ event });
   } catch (error) { console.error("calendar update error:", error); return NextResponse.json({ error: "予定を更新できませんでした" }, { status: 500 }); }
 }
