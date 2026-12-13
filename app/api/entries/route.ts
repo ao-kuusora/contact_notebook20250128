@@ -72,6 +72,20 @@ export async function GET(req: Request) {
     const user = await getCurrentUser();
     if (user?.coupleId) await cleanupDailyEntries(user.coupleId);
     const { searchParams } = new URL(req.url);
+    // 以前の完了済みタスクも、一覧取得時に既読情報ごとDBから削除する。
+    if (user?.coupleId && searchParams.get("type") === "TASK") {
+      const completed = await prisma.entry.findMany({
+        where: { coupleId: user.coupleId, type: "TASK", done: true },
+        select: { id: true },
+      });
+      if (completed.length > 0) {
+        const ids = completed.map((entry) => entry.id);
+        await prisma.$transaction([
+          prisma.readStatus.deleteMany({ where: { entryId: { in: ids } } }),
+          prisma.entry.deleteMany({ where: { id: { in: ids }, coupleId: user.coupleId, type: "TASK", done: true } }),
+        ]);
+      }
+    }
     const result = await listEntries(entryRepo, user, {
       type: searchParams.get("type"),
       date: searchParams.get("date"),
