@@ -1,14 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import UserAvatar from "@/components/UserAvatar";
 import styles from "./Tasks.module.css";
 import { apiFetch, sendJson } from "@/lib/api";
 import type { EntryDTO } from "@/lib/types";
 import { MAX_CONTENT_LENGTH } from "@/lib/validate";
 import EntryActions from "@/components/EntryActions";
-
-type Filter = "open" | "done" | "all";
 
 function dueLabel(date: string | null) {
   if (!date) return "期限なし";
@@ -24,7 +22,6 @@ export default function TasksPage() {
   const [entries, setEntries] = useState<EntryDTO[]>([]);
   const [content, setContent] = useState("");
   const [dueDate, setDueDate] = useState("");
-  const [filter, setFilter] = useState<Filter>("open");
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -51,14 +48,7 @@ export default function TasksPage() {
 
   useEffect(() => { void fetchTasks(); }, [fetchTasks]);
 
-  const visibleEntries = useMemo(() => {
-    if (filter === "open") return entries.filter((entry) => !entry.done);
-    if (filter === "done") return entries.filter((entry) => entry.done);
-    return entries;
-  }, [entries, filter]);
-
-  const openCount = entries.filter((entry) => !entry.done).length;
-  const doneCount = entries.filter((entry) => entry.done).length;
+  const openCount = entries.length;
 
   async function createTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,7 +88,7 @@ export default function TasksPage() {
     try {
       const result = await sendJson(`/api/entries/${entry.id}`, { done }, "PATCH");
       if (!result.ok) setLoadError(result.error);
-      else setNotice(done ? "タスクを完了にしました" : "タスクを未完了に戻しました");
+      else setNotice(done ? "タスクを完了し、一覧とデータベースから削除しました" : "タスクを未完了に戻しました");
       await fetchTasks();
     } catch {
       setLoadError("状態を更新できませんでした。再読み込みしてください。");
@@ -116,9 +106,7 @@ export default function TasksPage() {
       </header>
 
       <div className={styles.stats} aria-label="タスク集計">
-        <div className={styles.stat}><span>未完了</span><strong>{openCount}</strong></div>
-        <div className={styles.stat}><span>完了</span><strong>{doneCount}</strong></div>
-        <div className={styles.stat}><span>合計</span><strong>{entries.length}</strong></div>
+        <div className={styles.stat}><span>未完了のタスク</span><strong>{openCount}</strong></div>
       </div>
 
       <form className={styles.form} onSubmit={createTask}>
@@ -147,25 +135,16 @@ export default function TasksPage() {
       </div>}
 
       <div className={styles.listHeader}>
-        <h2>タスク一覧</h2>
-        <div className={styles.filters} aria-label="表示するタスク">
-          {([
-            ["open", `未完了 ${openCount}`], ["done", `完了 ${doneCount}`], ["all", "すべて"],
-          ] as const).map(([value, label]) => (
-            <button key={value} type="button"
-              className={filter === value ? styles.filterActive : styles.filter}
-              onClick={() => setFilter(value)} aria-pressed={filter === value}>{label}</button>
-          ))}
-        </div>
+        <h2>未完了のタスク</h2>
       </div>
 
       {loading ? <p className={styles.empty}>読み込み中…</p> :
-       visibleEntries.length === 0 ? <div className={styles.empty}>
+       entries.length === 0 ? <div className={styles.empty}>
          <span className={styles.emptyIcon}>✓</span>
-         <p>{filter === "done" ? "完了したタスクはまだありません" : filter === "open" ? "未完了のタスクはありません。いい感じ！" : "タスクはまだありません"}</p>
+         <p>未完了のタスクはありません。いい感じ！</p>
        </div> : (
         <ul className={styles.list}>
-          {visibleEntries.map((entry) => (
+          {entries.map((entry) => (
             <li key={entry.id} className={`${styles.task} ${entry.done ? styles.taskDone : ""}`}>
               <label className={styles.taskMain}>
                 <input type="checkbox" checked={entry.done} disabled={updatingId !== null}
