@@ -156,3 +156,64 @@
 .chartDotMine, .chartDotPartner { stroke: #fff; stroke-width: 2; }
 .chartDotMine { fill: var(--c-brown-600); }
 .chartDotPartner { fill: #5B8F8A; }
+
+
+/* 最近の報告の編集操作も、削除ボタンと同じトーンに統一 */
+.editButton,
+.cancelEdit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--c-line, #ddd);
+  border-radius: 8px;
+  background: var(--c-surface, #fff);
+  color: var(--c-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.editButton {
+  margin-top: 12px;
+  background: #fbf7f2;
+  color: var(--c-brown-600);
+}
+.editButton:hover,
+.cancelEdit:hover {
+  background: #f3e7dc;
+  border-color: var(--c-brown-600);
+}
+.editForm {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+.editForm .fieldset {
+  margin-bottom: 2px;
+}
+.editButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.editButtons .submit {
+  flex: 1 1 160px;
+  width: auto;
+  margin-top: 0;
+}
+.editButtons .cancelEdit {
+  flex: 0 1 auto;
+}
+@media (max-width: 480px) {
+  .editForm { padding: 12px; }
+  .editButtons .submit,
+  .editButtons .cancelEdit { flex: 1 1 100%; }
+}
