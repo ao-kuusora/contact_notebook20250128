@@ -88,7 +88,7 @@ export default function TasksPage() {
     try {
       const result = await sendJson(`/api/entries/${entry.id}`, { done }, "PATCH");
       if (!result.ok) setLoadError(result.error);
-      else setNotice(done ? "タスクを完了し、一覧とデータベースから削除しました" : "タスクを未完了に戻しました");
+      else setNotice(done ? "タスクを完了しました" : "タスクを未完了に戻しました");
       await fetchTasks();
     } catch {
       setLoadError("状態を更新できませんでした。再読み込みしてください。");
