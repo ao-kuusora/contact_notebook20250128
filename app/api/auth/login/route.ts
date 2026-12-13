@@ -45,6 +45,6 @@ export async function POST(req: Request) {
     return res;
   } catch (e) {
     console.error(e);
-    return NextResponse.json({ error: "サーバーエラー" }, { status: 500 });
+    return NextResponse.json({ error: "ログインできませんでした。時間をおいて、もう一度お試しください" }, { status: 500 });
   }
 }
