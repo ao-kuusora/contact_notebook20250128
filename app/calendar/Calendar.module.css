@@ -1,0 +1,27 @@
+.container { max-width: 1100px; margin: 0 auto; padding: 28px 20px 100px; color: var(--c-text); }
+.heading,.controls,.navigation,.views,.legend,.actions { display:flex; align-items:center; gap:10px; }
+.heading { justify-content:space-between; margin-bottom:22px; }
+.heading h1 { color:var(--c-brown-900); font-size:clamp(24px,4vw,32px); }
+.heading button,.actions button { background:var(--c-brown-600); color:#fff; border-radius:10px; padding:11px 16px; font-weight:700; }
+.controls { justify-content:space-between; flex-wrap:wrap; margin-bottom:14px; }
+.views { background:#f3ece5; padding:4px; border-radius:10px; }
+.views button,.navigation button { padding:8px 13px; border-radius:8px; color:var(--c-brown-600); }
+.views .active { background:#fff; box-shadow:0 1px 5px #0001; font-weight:700; }
+.navigation { flex-wrap:wrap; }
+.navigation strong { min-width:150px; text-align:center; color:var(--c-brown-800); }
+.navigation button { border:1px solid var(--c-line); background:#fff; }
+.legend { flex-wrap:wrap; margin:14px 0; color:var(--c-muted); font-size:13px; }
+.legend span { display:flex; align-items:center; gap:6px; }
+.legend i { width:10px; height:10px; border-radius:50%; }
+.sharedDot { background:#2563eb; }.mineDot { background:#16a34a; }.partnerDot { background:#d97706; }
+.monthGrid { border:1px solid var(--c-line); border-radius:14px; overflow:hidden; background:#fff; }
+.weekdays,.days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.weekdays span { text-align:center; padding:10px 2px; background:#faf5ef; font-weight:700; color:var(--c-brown-600); border-bottom:1px solid var(--c-line); }
+.dayCell { min-height:112px; padding:5px; border-right:1px solid #eee7e0; border-bottom:1px solid #eee7e0; min-width:0; }
+.dayCell:nth-child(7n) { border-right:0; }.outside { background:#fafafa; color:#aaa; }
+.dayNumber { font-weight:700; padding:3px 5px; color:var(--c-brown-800); }
+.eventPill,.agendaEvent { display:block; width:100%; text-align:left; border-radius:6px; padding:4px 6px; margin-top:4px; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shared { background:#e8efff; color:#1e40af; border-left:3px solid #2563eb; }.mine { background:#e8f6ec; color:#166534; border-left:3px solid #16a34a; }.partner { background:#fff2df; color:#92400e; border-left:3px solid #d97706; }
+.agenda { display:grid; gap:10px; }.agendaDay { background:#fff; border:1px solid var(--c-line); border-radius:12px; padding:14px; }.agendaDate { font-weight:700; color:var(--c-brown-700); }.agendaEvent { display:flex; gap:12px; align-items:center; padding:10px; font-size:14px; }.agendaEvent strong { min-width:95px; }.empty { color:var(--c-muted); padding:8px 0; font-size:13px; }
+.overlay { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:18px; background:#0007; }.modal { width:min(100%,520px); max-height:90dvh; overflow:auto; position:relative; background:#fff; border-radius:16px; padding:24px; box-shadow:0 12px 40px #0003; }.modal h2 { color:var(--c-brown-700); font-size:21px; margin:0 30px 16px 0; }.modal p { margin:8px 0; line-height:1.7; }.close { position:absolute; right:14px; top:10px; font-size:26px; color:var(--c-muted); }.memo { white-space:pre-wrap; background:#faf6f1; padding:12px; border-radius:8px; }.modal label { display:flex; flex-direction:column; gap:6px; margin:12px 0; font-weight:600; color:var(--c-brown-700); }.modal input:not([type=checkbox]),.modal textarea { width:100%; border:1px solid var(--c-line); border-radius:8px; padding:10px; color:var(--c-text); background:#fff; }.timeFields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }.modal .check { flex-direction:row; align-items:center; }.check input { width:18px; height:18px; }.actions { margin-top:18px; flex-wrap:wrap; }.actions .delete { background:#b42318; }.error { color:#b42318; font-size:13px; margin:8px 0; }
+@media(max-width:600px) { .container { padding:22px 14px 100px; }.dayCell { min-height:76px; padding:3px 2px; }.eventPill { font-size:10px; padding:3px 2px; }.timeFields { grid-template-columns:1fr; gap:0; }.modal { padding:20px; }.navigation strong { min-width:120px; } }
