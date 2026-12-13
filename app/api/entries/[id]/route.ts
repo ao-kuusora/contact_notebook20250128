@@ -46,7 +46,7 @@ export async function PATCH(
     // done の変更は、これまでどおりふたりのタスク・おつかいメモで使える
     if ("done" in body) {
       if (typeof body.done !== "boolean") {
-        return NextResponse.json({ error: "done は true / false で指定してください" }, { status: 400 });
+        return NextResponse.json({ error: "完了状態を正しく変更できませんでした。もう一度お試しください" }, { status: 400 });
       }
       data.done = body.done;
     }
