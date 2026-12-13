@@ -244,3 +244,7 @@
   }
 }
 
+
+.sharedEvent,.mineEvent,.partnerEvent { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; }
+.sharedEvent { background:#2563eb; }.mineEvent { background:#16a34a; }.partnerEvent { background:#d97706; }
+.calendarLink { margin-top:8px; color:var(--c-brown-600); font-size:13px; font-weight:700; text-decoration:underline; }
