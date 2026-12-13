@@ -12,14 +12,15 @@ model User {
   id           String   @id @default(uuid())
   email        String   @unique
   passwordHash String
+  tokenVersion Int      @default(0)
   displayName  String
   iconUrl      String?
   coupleId     String?
   couple       Couple?  @relation(fields: [coupleId], references: [id])
   createdAt    DateTime @default(now())
 
-  entries          Entry[]
-  readStatus       ReadStatus[]
+  entries           Entry[]
+  readStatus        ReadStatus[]
   pushSubscriptions PushSubscription[]
 }
 
@@ -42,9 +43,8 @@ model Entry {
   coupleId  String
   createdAt DateTime  @default(now())
 
-  user   User   @relation(fields: [userId], references: [id])
-  couple Couple @relation(fields: [coupleId], references: [id])
-
+  user       User         @relation(fields: [userId], references: [id])
+  couple     Couple       @relation(fields: [coupleId], references: [id])
   readStatus ReadStatus[]
 
   @@index([coupleId, type, createdAt])
