@@ -41,6 +41,7 @@ model CalendarEvent {
   endAt     DateTime?
   memo      String?
   isShared  Boolean  @default(false)
+  hasTime   Boolean  @default(false)
   userId    String
   coupleId  String
   createdAt DateTime @default(now())
