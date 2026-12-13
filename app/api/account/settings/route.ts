@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, sessionCookieOptions, signSession } from "@/lib/auth";
 import { isEmail, isNonEmptyString } from "@/lib/validate";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -44,7 +44,7 @@ export async function PATCH(req: Request) {
     }
 
     if (body.action === "email") {
-      const email = typeof body.email === "string" ? body.email.trim() : "";
+      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
       const currentPassword = body.currentPassword;
       if (!isEmail(email)) return NextResponse.json({ error: "メールアドレスの形式が正しくありません。" }, { status: 400 });
       if (typeof currentPassword !== "string" || !currentPassword) {
@@ -66,16 +66,26 @@ export async function PATCH(req: Request) {
       if (typeof currentPassword !== "string" || !currentPassword || typeof newPassword !== "string") {
         return NextResponse.json({ error: "現在のパスワードと新しいパスワードを入力してください。" }, { status: 400 });
       }
-      if (newPassword.length < MIN_PASSWORD_LENGTH || newPassword.length > MAX_PASSWORD_LENGTH) {
-        return NextResponse.json({ error: `新しいパスワードは${MIN_PASSWORD_LENGTH}〜${MAX_PASSWORD_LENGTH}文字で入力してください。` }, { status: 400 });
+      if (
+        newPassword.length < MIN_PASSWORD_LENGTH ||
+        Buffer.byteLength(newPassword, "utf8") > MAX_PASSWORD_LENGTH
+      ) {
+        return NextResponse.json({ error: `新しいパスワードは${MIN_PASSWORD_LENGTH}文字以上、72バイト以内で入力してください。` }, { status: 400 });
       }
       const fullUser = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
       if (!fullUser || !(await bcrypt.compare(currentPassword, fullUser.passwordHash))) {
         return NextResponse.json({ error: "現在のパスワードが正しくありません。" }, { status: 400 });
       }
       const passwordHash = await bcrypt.hash(newPassword, 10);
-      await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
-      return NextResponse.json({ ok: true, message: "パスワードを変更しました。" });
+      const updated = await prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
+        select: { tokenVersion: true },
+      });
+      const res = NextResponse.json({ ok: true, message: "パスワードを変更しました。他の端末のログインは解除されました。" });
+      // 現在のブラウザだけは新しいバージョンの Cookie でログイン状態を維持する。
+      res.cookies.set("session", signSession(user.id, updated.tokenVersion), sessionCookieOptions());
+      return res;
     }
 
     return NextResponse.json({ error: "未対応の設定項目です。" }, { status: 400 });
