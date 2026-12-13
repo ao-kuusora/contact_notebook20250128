@@ -106,6 +106,15 @@ export default function DiaryPage() {
     fetchDiary("");
   }
 
+  function moveDate(days: number) {
+    if (!activeDate) return;
+    const date = new Date(`${activeDate}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    const nextDate = date.toISOString().slice(0, 10);
+    setSelectedDate(nextDate);
+    void fetchDiary(nextDate);
+  }
+
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>交換日記</h1>
@@ -122,9 +131,19 @@ export default function DiaryPage() {
           日付で検索
         </button>
         {activeDate && (
-          <button onClick={clearSearch} className={styles.clearButton}>
-            全部
-          </button>
+          <>
+            <button type="button" onClick={() => moveDate(-1)}
+              className={styles.dateNavButton} disabled={loading}>
+              前の日
+            </button>
+            <button type="button" onClick={() => moveDate(1)}
+              className={styles.dateNavButton} disabled={loading}>
+              次の日
+            </button>
+            <button onClick={clearSearch} className={styles.clearButton}>
+              全部
+            </button>
+          </>
         )}
       </div>
 
