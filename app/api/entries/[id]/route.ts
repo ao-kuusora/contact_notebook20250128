@@ -81,6 +81,15 @@ export async function PATCH(
       return NextResponse.json({ error: "変更する内容がありません" }, { status: 400 });
     }
 
+    // タスクを完了にした時点で、既読情報とタスク本体をDBから削除する。
+    if (existing.type === "TASK" && data.done === true) {
+      await prisma.$transaction([
+        prisma.readStatus.deleteMany({ where: { entryId: params.id } }),
+        prisma.entry.delete({ where: { id: params.id } }),
+      ]);
+      return NextResponse.json({ success: true, deleted: true });
+    }
+
     const entry = await prisma.entry.update({ where: { id: params.id }, data });
     return NextResponse.json({ entry });
   } catch (e) {
