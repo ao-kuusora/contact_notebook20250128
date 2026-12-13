@@ -13,7 +13,7 @@ function parseDateTime(date: unknown, time: unknown) {
 }
 function dto(event: any, viewerId: string) {
   return { id: event.id, title: event.title, startAt: event.startAt, endAt: event.endAt, memo: event.memo,
-    isShared: event.isShared, userId: event.userId, isMine: event.userId === viewerId,
+    isShared: event.isShared, hasTime: event.hasTime, userId: event.userId, isMine: event.userId === viewerId,
     authorName: event.user.displayName, authorIconUrl: event.user.iconUrl ?? null };
 }
 export async function GET(req: Request) {
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     const startAt = parseDateTime(body.date, body.startTime);
     const endAt = body.endTime ? parseDateTime(body.date, body.endTime) : null;
     if (!startAt || (body.endTime && !endAt) || (endAt && endAt <= startAt)) return NextResponse.json({ error: "日時を正しく入力してください" }, { status: 400 });
-    const event = await prisma.calendarEvent.create({ data: { title: body.title.trim(), startAt, endAt, memo: typeof body.memo === "string" ? body.memo.trim().slice(0, 2000) : null, isShared: body.isShared === true, userId: user.id, coupleId: user.coupleId }, include: { user: { select: { displayName: true, iconUrl: true } } } });
+    const event = await prisma.calendarEvent.create({ data: { title: body.title.trim(), startAt, endAt, memo: typeof body.memo === "string" ? body.memo.trim().slice(0, 2000) : null, isShared: body.isShared === true, hasTime: typeof body.startTime === "string" && body.startTime.length > 0, userId: user.id, coupleId: user.coupleId }, include: { user: { select: { displayName: true, iconUrl: true } } } });
     return NextResponse.json({ event: dto(event, user.id) }, { status: 201 });
   } catch (error) { console.error("calendar create error:", error); return NextResponse.json({ error: "予定を登録できませんでした" }, { status: 500 }); }
 }
