@@ -12,6 +12,9 @@ const LEVELS = ["とても忙しい", "忙しい", "普通", "余裕あり", "�
 
 export default function WorkloadPage() {
   const [level, setLevel] = useState("");
+  const [workStyle, setWorkStyle] = useState("");
+  const [returnTime, setReturnTime] = useState("");
+  const [note, setNote] = useState("");
   const [entries, setEntries] = useState<EntryDTO[]>([]);
   useMarkRead(entries);
   const [posting, setPosting] = useState(false);
@@ -43,7 +46,7 @@ export default function WorkloadPage() {
 
     const result = await sendJson("/api/entries", {
       type: "WORKLOAD",
-      content: level,
+      content: [level, workStyle ? `勤務状況：${workStyle}` : "", returnTime ? `帰宅予定：${returnTime}` : "", note.trim() ? `ひとこと：${note.trim()}` : ""].filter(Boolean).join("｜"),
       dueDate: null,
     });
     setPosting(false);
@@ -55,6 +58,9 @@ export default function WorkloadPage() {
     }
 
     setLevel("");
+    setWorkStyle("");
+    setReturnTime("");
+    setNote("");
     setNotice("忙しさを送信しました");
     fetchEntries();
   }
@@ -79,6 +85,19 @@ export default function WorkloadPage() {
             </option>
           ))}
         </select>
+
+        <label className={styles.fieldLabel}>今日の勤務状況（任意）
+          <select className={styles.select} value={workStyle} onChange={(e) => setWorkStyle(e.target.value)}>
+            <option value="">選択しない</option>
+            {["出勤", "在宅勤務", "夜勤", "休み", "その他"].map((option) => <option key={option} value={option}>{option}</option>)}
+          </select>
+        </label>
+        <label className={styles.fieldLabel}>帰宅予定時刻（任意）
+          <input className={styles.select} type="time" value={returnTime} onChange={(e) => setReturnTime(e.target.value)} />
+        </label>
+        <label className={styles.fieldLabel}>ひとこと（任意）
+          <textarea className={styles.textarea} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={3} placeholder="例：今日は残業になりそう" />
+        </label>
 
         {error && (
           <p className={styles.errorText} role="alert">
