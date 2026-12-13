@@ -8,7 +8,7 @@ import type { EntryDTO } from "@/lib/types";
 import { useMarkRead } from "@/lib/useEntry";
 import EntryActions from "@/components/EntryActions";
 
-const LEVELS = ["とても忙しい", "普通", "余裕あり", "飲みあり"];
+const LEVELS = ["とても忙しい", "忙しい", "普通", "余裕あり", "休み"];
 
 export default function WorkloadPage() {
   const [level, setLevel] = useState("");
