@@ -70,7 +70,7 @@ export default function DashboardPage() {
     );
   }
 
-  const { user, unread, latestChore, urgentErrand, todayWorkload, latestDiary, latestTask, latestHealth } =
+  const { user, unread, latestChore, urgentErrand, todayWorkload, latestDiary, latestTask, latestHealth, todayEvents = [] } =
     data;
 
   //未読バッジはサーバー (/api/unread と同じ判定) の結果をそのまま使う
@@ -88,6 +88,20 @@ export default function DashboardPage() {
       </div>
 
       <div className={styles.panelList}>
+        {/* 本日の予定 */}
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>本日の予定</h2>
+          {todayEvents.length ? todayEvents.map((event) => (
+            <p className={styles.cardText} key={event.id}>
+              <span className={event.isShared ? styles.sharedEvent : event.isMine ? styles.mineEvent : styles.partnerEvent} />
+              {new Date(event.startAt).toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" }) === "00:00"
+                ? "時間指定なし" : new Date(event.startAt).toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" })}
+              {"　"}{event.title}
+            </p>
+          )) : <p className={styles.cardEmpty}>本日の予定はありません</p>}
+          <Link href="/calendar" className={styles.calendarLink}>カレンダーを見る →</Link>
+        </section>
+
         {/* 家事 */}
         <Link href="/chores" className={styles.card}>
           <h2 className={styles.cardTitle}>
