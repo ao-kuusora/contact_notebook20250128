@@ -249,3 +249,35 @@
   margin-top: 12px;
 }
 
+
+
+/* 日付検索後に前日・翌日へ移動 */
+.dateNavButton {
+  flex: none;
+  padding: 8px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dateNavButton:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+@media (max-width: 560px) {
+  .searchArea {
+    flex-wrap: wrap;
+  }
+  .dateInput {
+    flex: 1 1 140px;
+  }
+  .dateNavButton,
+  .searchButton,
+  .clearButton {
+    flex: 1 1 auto;
+  }
+}
