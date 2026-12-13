@@ -10,10 +10,12 @@ export default function EntryActions({
   entry,
   onChanged,
   onDeleted,
+  hideEdit = false,
 }: {
   entry: EntryDTO;
   onChanged?: () => void;
   onDeleted?: () => void;
+  hideEdit?: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -103,7 +105,7 @@ export default function EntryActions({
         </div>
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          <button type="button" style={buttonStyle} disabled={busy} onClick={() => { setContent(entry.content); setEditing(true); setError(""); }}>編集</button>
+          {!hideEdit && <button type="button" style={buttonStyle} disabled={busy} onClick={() => { setContent(entry.content); setEditing(true); setError(""); }}>編集</button>}
           <button type="button" style={{ ...buttonStyle, color: "#b42318" }} disabled={busy} onClick={() => void remove()}>{busy ? "処理中…" : "削除"}</button>
         </div>
       )}
