@@ -74,3 +74,25 @@
   color: var(--c-faint);
   margin-top: 2px;
 }
+
+.fieldLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--c-brown-700);
+  font-size: 13px;
+  font-weight: 700;
+}
+.textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  border: 1px solid var(--c-input-line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c-text);
+  background: var(--c-surface);
+}
