@@ -14,6 +14,7 @@ export default function BottomNav() {
 
   const items = [
     { href: "/dashboard", label: "ホーム" },
+    { href: "/calendar", label: "カレンダー" },
     { href: "/chores", label: "家事" },
     { href: "/errands", label: "おつかい" },
     { href: "/tasks", label: "タスク" },
