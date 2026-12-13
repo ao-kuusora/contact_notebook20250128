@@ -93,7 +93,7 @@ export default function PushNotifications() {
   return (
     <section className={styles.card} aria-label="プッシュ通知設定">
       <div className={styles.copy}>
-        <strong>📣 スマホ通知</strong>
+        <strong>スマホ通知</strong>
         <p>相手が新しく投稿したとき、この端末にお知らせします。</p>
         {typeof window !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches && <p className={styles.hint}>iPhoneはSafariの共有メニューから「ホーム画面に追加」し、追加したアイコンから開いてください。</p>}
       </div>
