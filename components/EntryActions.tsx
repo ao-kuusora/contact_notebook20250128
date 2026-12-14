@@ -99,14 +99,37 @@ export default function EntryActions({
     <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
       {editing ? (
         <div style={{ display: "grid", gap: 8 }}>
-          <textarea
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            maxLength={MAX_CONTENT_LENGTH}
-            rows={4}
-            aria-label="投稿内容を編集"
-            style={{ width: "100%", boxSizing: "border-box", padding: 10, border: "1px solid var(--c-line, #ddd)", borderRadius: 8, font: "inherit" }}
-          />
+          {entry.type === "WORKLOAD" ? (
+            <div style={{ display: "grid", gap: 10 }}>
+              <label style={{ display: "grid", gap: 5, fontSize: 13 }}>今日の忙しさ
+                <select value={workLevel} onChange={(event) => setWorkLevel(event.target.value)} style={{ padding: 10, border: "1px solid var(--c-line, #ddd)", borderRadius: 8, font: "inherit" }}>
+                  <option value="">選択してください</option>
+                  {["とても忙しい", "忙しい", "普通", "余裕あり", "休み"].map((value) => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: 13 }}>今日の勤務状況（任意）
+                <select value={workStyle} onChange={(event) => setWorkStyle(event.target.value)} style={{ padding: 10, border: "1px solid var(--c-line, #ddd)", borderRadius: 8, font: "inherit" }}>
+                  <option value="">選択しない</option>
+                  {["出勤", "在宅勤務", "夜勤", "休み", "その他"].map((value) => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: 13 }}>帰宅予定時刻（任意）
+                <input type="time" value={returnTime} onChange={(event) => setReturnTime(event.target.value)} style={{ padding: 10, border: "1px solid var(--c-line, #ddd)", borderRadius: 8, font: "inherit" }} />
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: 13 }}>ひとこと（任意）
+                <textarea value={workNote} onChange={(event) => setWorkNote(event.target.value)} maxLength={300} rows={3} placeholder="例：今日は残業になりそう" style={{ width: "100%", boxSizing: "border-box", padding: 10, border: "1px solid var(--c-line, #ddd)", borderRadius: 8, font: "inherit" }} />
+              </label>
+            </div>
+          ) : (
+            <textarea
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+              maxLength={MAX_CONTENT_LENGTH}
+              rows={4}
+              aria-label="投稿内容を編集"
+              style={{ width: "100%", boxSizing: "border-box", padding: 10, border: "1px solid var(--c-line, #ddd)", borderRadius: 8, font: "inherit" }}
+            />
+          )}
           {(entry.type === "ERRAND" || entry.type === "TASK") && (
             <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
               期限（任意）
