@@ -23,10 +23,26 @@ export default function EntryActions({
   const [dueDate, setDueDate] = useState(entry.dueDate ? entry.dueDate.slice(0, 10) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [workLevel, setWorkLevel] = useState("");
+  const [workStyle, setWorkStyle] = useState("");
+  const [returnTime, setReturnTime] = useState("");
+  const [workNote, setWorkNote] = useState("");
+
+  function loadWorkloadFields(value: string) {
+    const parts = value.split("｜").map((part) => part.trim());
+    setWorkLevel(parts[0] || "");
+    setWorkStyle(parts.find((part) => part.startsWith("勤務状況："))?.slice("勤務状況：".length) || "");
+    setReturnTime(parts.find((part) => part.startsWith("帰宅予定："))?.slice("帰宅予定：".length) || "");
+    setWorkNote(parts.find((part) => part.startsWith("ひとこと："))?.slice("ひとこと：".length) || "");
+  }
 
   async function save() {
-    if (!content.trim()) { setError("内容を入力してください"); return; }
-    if (content.trim().length > MAX_CONTENT_LENGTH) {
+    const isWorkload = entry.type === "WORKLOAD";
+    const nextContent = isWorkload
+      ? [workLevel, workStyle ? `勤務状況：${workStyle}` : "", returnTime ? `帰宅予定：${returnTime}` : "", workNote.trim() ? `ひとこと：${workNote.trim()}` : ""].filter(Boolean).join("｜")
+      : content.trim();
+    if (!nextContent.trim() || (isWorkload && !workLevel)) { setError(isWorkload ? "忙しさを選択してください" : "内容を入力してください"); return; }
+    if (nextContent.length > MAX_CONTENT_LENGTH) {
       setError(`内容は${MAX_CONTENT_LENGTH}文字以内で入力してください`);
       return;
     }
@@ -34,7 +50,7 @@ export default function EntryActions({
     setError("");
     try {
       const result = await sendJson(`/api/entries/${entry.id}`, {
-        content: content.trim(),
+        content: nextContent,
         ...(entry.type === "ERRAND" || entry.type === "TASK"
           ? { dueDate: dueDate ? new Date(`${dueDate}T12:00:00`).toISOString() : null }
           : {}),
@@ -105,7 +121,7 @@ export default function EntryActions({
         </div>
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {!hideEdit && <button type="button" style={buttonStyle} disabled={busy} onClick={() => { setContent(entry.content); setEditing(true); setError(""); }}>編集</button>}
+          {!hideEdit && <button type="button" style={buttonStyle} disabled={busy} onClick={() => { setContent(entry.content); if (entry.type === "WORKLOAD") loadWorkloadFields(entry.content); setEditing(true); setError(""); }}>編集</button>}
           <button type="button" style={{ ...buttonStyle, color: "#b42318" }} disabled={busy} onClick={() => void remove()}>{busy ? "処理中…" : "削除"}</button>
         </div>
       )}
