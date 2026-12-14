@@ -32,3 +32,6 @@
 .todayAgendaDay { border:2px solid #d97706; background:#fffaf0; }
 .todayAgendaDate { color:#b45309; font-weight:800; }
 .todayAgendaDate::after { content:"今日"; display:inline-block; margin-left:8px; padding:2px 8px; border-radius:999px; background:#d97706; color:#fff; font-size:11px; vertical-align:middle; }
+
+.moreEvents { display:block; width:100%; margin-top:4px; padding:3px 6px; border-radius:6px; background:#f3ece5; color:var(--c-brown-700); text-align:center; font-size:11px; font-weight:700; }
+.moreEvents:hover { background:#e9ded2; }
