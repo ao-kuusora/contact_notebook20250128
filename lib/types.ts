@@ -55,5 +55,6 @@ export type DashboardDTO = {
   latestDiary: EntryDTO | null;
   latestTask: EntryDTO | null;
   latestHealth: EntryDTO | null;
-  latestByPerson?: EntryDTO[];\n  todayEvents?: { id: string; title: string; startAt: string; hasTime: boolean; isShared: boolean; isMine: boolean }[];
+  latestByPerson?: EntryDTO[];
+  todayEvents?: { id: string; title: string; startAt: string; hasTime: boolean; isShared: boolean; isMine: boolean }[];
 };
