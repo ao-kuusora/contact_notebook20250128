@@ -128,7 +128,7 @@ export default function DashboardPage() {
           {urgentErrand ? (
             <div>
               <p className={styles.cardText}>
-                {urgentErrand.dueDate ? "期限が近い: " : "期限なし・新着: "}
+                {urgentErrand.dueDate ? "期限が近い: " : ""}
                 {urgentErrand.content}
               </p>
               {urgentErrand.dueDate ? (
